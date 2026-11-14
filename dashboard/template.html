@@ -114,7 +114,7 @@
     <p class="recent" id="todayRecent"></p>
     <table id="todayTable"></table>
     <div class="meters" id="meters"></div>
-    <p class="muted" style="font-size:13px;margin:12px 0 0">Rules: the session is the next one in the rotation Chest, Shoulders, Back, Legs, Legs + accessories after your last session; a group trained in the last 2 days is skipped. Overdue means one thing: not trained directly for 9 or more days. An overdue main group goes ahead of the rotation, other overdue groups become add-ons (two at most). Bars count working sets in the last 7 days: warm-up sets are left out, an exercise logged without numbers counts as 3 sets, pressing counts half for shoulders and triceps, pulling half for biceps. Weights follow double progression, 8 to 12 reps. See PHILOSOPHY.md in the repo.</p>
+    <p class="muted" style="font-size:13px;margin:12px 0 0">Rules: of the rotation Chest, Shoulders, Back, Legs, Legs + accessories, the session you did longest ago is next; one whose group was trained in the last 2 days waits and comes back when it is rested. Overdue means one thing: not trained directly for 9 or more days. An overdue main group goes ahead of the rotation, other overdue groups become add-ons (two at most). Bars count working sets in the last 7 days: warm-up sets are left out, an exercise logged without numbers counts as 3 sets, pressing counts half for shoulders and triceps, pulling half for biceps. Weights follow double progression, 8 to 12 reps. See PHILOSOPHY.md in the repo.</p>
   </section>
 
   <section>
@@ -294,15 +294,19 @@ let workByDay = {};   // working sets per group per day, filled by the Today sec
   for (const e of ex) if (e.n === 0 && /\bno_sets\b/.test(e.flags || "")) addSets(e.d, e.g, ASSUMED_SETS);
   workByDay = byDay;
   const days = Object.keys(byDay).sort();
-  const classify = (d) => {
+  // a day's session type is its dominant main group. The two leg sessions alternate: a leg day
+  // fills whichever leg slot was done longer ago.
+  const dominant = (d) => {
     const c = byDay[d]; let best = null;
     for (const g of ["Chest", "Shoulders", "Back", "Legs"]) if ((c[g] || 0) > ((best && c[best]) || 0)) best = g;
-    if (!best) return null;
-    if (best === "Legs" && ((c.Biceps || 0) + (c.Triceps || 0) + (c.Core || 0)) >= 2) return "Legs + accessories";
     return best;
   };
-  const sessions = days.map(d => [d, classify(d)]).filter(x => x[1]);
-  const lastType = sessions.length ? sessions[sessions.length - 1][1] : null;
+  const lastDone = {}, sessions = [];
+  for (const d of days) {
+    let t = dominant(d); if (!t) continue;
+    if (t === "Legs" && (lastDone["Legs"] || "") > (lastDone["Legs + accessories"] || "")) t = "Legs + accessories";
+    lastDone[t] = d; sessions.push([d, t]);
+  }
 
   // fractional sets in the last 7 days, and days since each group was trained
   // direct = sets of the group's own exercises; indirect = half credit from pressing and pulling
@@ -324,20 +328,30 @@ let workByDay = {};   // working sets per group per day, filled by the Today sec
   const overdue = Object.keys(TARGET).filter(g => since[g] >= OVERDUE_DAYS).sort((a, b) => wait(b) - wait(a));
   const recent48 = (g) => since[g] <= 2;
 
-  // choose the session
-  let idx = lastType ? (ROTATION.indexOf(lastType) + 1) % 5 : 0;
+  // choose the session: the one done longest ago comes first (rotation order breaks ties). That is the
+  // plain rotation when you train in order, and a session that had to wait stays first in line, so it
+  // comes back as soon as its 48 hours are over instead of being dropped.
+  const ageOf = (t) => lastDone[t] ? tnum - dayNum(lastDone[t]) : 99999;
+  const queue = ROTATION.slice().sort((a, b) => ageOf(b) - ageOf(a) || ROTATION.indexOf(a) - ROTATION.indexOf(b));
   const reasons = [];
-  for (let tries = 0; tries < 5; tries++) {
-    const t = ROTATION[idx];
-    if (MAIN[t].some(recent48)) { reasons.push(`${t} skipped, ${MAIN[t].join("/").toLowerCase()} trained ${since[MAIN[t][0]]} day${since[MAIN[t][0]] === 1 ? "" : "s"} ago`); idx = (idx + 1) % 5; } else break;
+  let session = null;
+  for (const t of queue) {
+    const g = MAIN[t][0];
+    if (recent48(g)) { reasons.push(`${t} is due first but waits, ${g.toLowerCase()} trained ${since[g]} day${since[g] === 1 ? "" : "s"} ago`); continue; }
+    session = t; break;
   }
-  let session = ROTATION[idx];
-  let why = lastType ? `next in rotation after ${lastType}` : "first session";
-  // the rotation comes first; only an overdue main group that today's session does not cover goes ahead of it
+  let why;
+  if (!session) {   // every main group was trained in the last 2 days: take the most rested one
+    session = queue.slice().sort((a, b) => since[MAIN[b][0]] - since[MAIN[a][0]])[0];
+    reasons.length = 0;
+    why = "every group was trained in the last 2 days, this one is the most rested";
+  } else why = lastDone[session] ? `next in your rotation, last done ${fmtDate(lastDone[session]).replace(/, \d+$/, "")}` : "next in your rotation, not done yet";
+  // an overdue main group that today's session does not cover still goes ahead
   const overdueMain = overdue.filter(g => MAIN[g]);
   if (overdueMain.length && !MAIN[session].some(g => overdueMain.includes(g))) {
-    session = overdueMain[0];
-    why = `${session.toLowerCase()} ${sinceTxt(session)}, ahead of the rotation`;
+    const g = overdueMain[0];
+    session = g === "Legs" && ageOf("Legs + accessories") > ageOf("Legs") ? "Legs + accessories" : g;
+    why = `${g.toLowerCase()} ${sinceTxt(g)}, ahead of the rotation`;
   }
   const mainGroups = MAIN[session];
   const addonGroups = overdue.filter(g => !mainGroups.includes(g) && !(session === "Legs + accessories" && ACCESSORY.includes(g))).slice(0, MAX_ADDONS);

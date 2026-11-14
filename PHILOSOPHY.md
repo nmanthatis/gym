@@ -24,9 +24,11 @@ session when there is time (2-3 exercises, 2-3 sets each).
 
 ## 2. Which session today
 
-Pick the **next session in the rotation after the last session you logged**, then apply two checks:
+Pick the **session you did longest ago** (rotation order breaks ties), then apply two checks. When
+you train in order this is simply the next session in the rotation. A day counts as the session of
+its dominant main group, and the two leg sessions alternate.
 
-- **48-hour rule.** If a main group of that session was trained in the last 2 days, skip to the next session in the rotation.
+- **48-hour rule.** If the main group of that session was trained in the last 2 days, it waits and the next longest-ago session is proposed. The waiting session stays first in line, so it comes back as soon as its 48 hours are over. This is what brings the second leg day back after a chest or shoulders day, instead of losing it until the rotation comes round again (changed 2026-11-14).
 - **Overdue.** A group is *overdue* when it has not been trained directly for 9 or more days. Nothing else makes a group overdue. An overdue main group (chest, shoulders, back, legs) that today's session does not cover goes ahead of the rotation, longest wait first. Any other overdue group becomes an add-on: 2 sets of the exercise you did most recently for it, two add-ons at most.
 
 A session counts even when it was logged without numbers: an exercise name with no sets means the
