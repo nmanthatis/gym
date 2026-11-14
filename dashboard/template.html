@@ -281,7 +281,7 @@ let workByDay = {};   // working sets per group per day, filled by the Today sec
   const ROTATION = ["Chest", "Shoulders", "Back", "Legs", "Legs + accessories"];
   const MAIN = { "Chest": ["Chest"], "Shoulders": ["Shoulders"], "Back": ["Back"], "Legs": ["Legs"], "Legs + accessories": ["Legs"] };
   const ACCESSORY = ["Biceps", "Triceps", "Core"];
-  const TARGET = { Chest: [10, 6], Back: [10, 6], Shoulders: [10, 6], Legs: [10, 6], Biceps: [6, 4], Triceps: [6, 4], Core: [6, 4] };
+  const TARGET = { Chest: [10, 6], Back: [10, 6], Shoulders: [10, 6], Legs: [20, 12], Biceps: [6, 4], Triceps: [6, 4], Core: [6, 4] };
   const now = new Date(); const todayIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const tnum = dayNum(todayIso);
 

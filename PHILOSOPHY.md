@@ -48,8 +48,12 @@ set count and of the progression rule.
 
 | Group | Target | Minimum |
 |---|---|---|
-| Chest, Back, Shoulders, Legs | 10 | 6 |
+| Chest, Back, Shoulders | 10 | 6 |
+| Legs | 20 | 12 |
 | Biceps, Triceps, Core | 6 | 4 |
+
+Legs are set at double the other big groups (your call, 2026-11-14): the group covers quadriceps,
+hamstrings, glutes, adductors and calves, and it has two sessions in the rotation.
 
 Why these numbers: meta-analyses put the hypertrophy dose-response at roughly 10+ weekly sets per
 muscle with diminishing returns above that, a minimum effective dose around 4 fractional sets, and
