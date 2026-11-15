@@ -13,6 +13,7 @@ TEMPLATE = ROOT / "dashboard" / "template.html"
 OUT = ROOT / "dashboard" / "index.html"
 BODY = ROOT / "config" / "body_paths.json"
 MUSCLES = ROOT / "config" / "exercise_muscles.csv"
+GARMIN_STATUS = ROOT / "data" / "raw" / "garmin_status.txt"
 
 
 def read(name: str) -> list[dict]:
@@ -36,6 +37,14 @@ def main() -> int:
     with MUSCLES.open(newline="", encoding="utf-8") as f:
         muscles = list(csv.DictReader(f))
 
+    # Garmin: one entry per day with a recorded strength activity (total minutes, earliest start)
+    garmin_days: dict[str, dict] = {}
+    for g in read("garmin.csv"):
+        day =garmin_days.setdefault(g["date"], {"d": g["date"], "start": g["start_time"], "min": 0.0})
+        day["min"] = round(day["min"] + float(g["duration_min"]), 1)
+        day["start"] = min(day["start"], g["start_time"])
+    garmin_status = GARMIN_STATUS.read_text(encoding="utf-8").strip() if GARMIN_STATUS.exists() else "skipped: no key"
+
     ex_rows = [{
         "d": e["date"], "ex": e["exercise"], "g": e["group"], "m": e["measure"],
         "n": int(e["sets"]), "vol": num(e["volume_lb"]), "bw": num(e["best_weight_lb"]),
@@ -53,6 +62,7 @@ def main() -> int:
         "cardio": [{"d": c["date"], "ex": c["exercise"], "raw": c["raw_values"], "notes": c["notes"]} for c in cardio],
         "bodyweight": [{"d": b["date"], "lb": num(b["bodyweight_lb"])} for b in bodyweight],
         "anomalies": len(anomalies),
+        "garmin": {"status": garmin_status, "sessions": [garmin_days[d] for d in sorted(garmin_days)]},
         # exercise -> muscles it trains: p = primary (a full set each), s = secondary (half a set each)
         "muscles": {m["exercise"]: {"p": [x for x in m["primary"].split(";") if x],
                                     "s": [x for x in (m["secondary"] or "").split(";") if x]} for m in muscles},

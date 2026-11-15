@@ -46,6 +46,26 @@ The figure's outline and muscle paths are in
 [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter)
 (MIT, licence text in `config/body_paths.LICENSE.txt`).
 
+## Session time from Garmin (optional)
+
+`scripts/fetch_garmin.py` reads your strength activities from the Garmin Connect Personal API and
+writes `data/clean/garmin.csv` (date, start time, minutes, type). The page then shows a Session
+time section and an average-length tile. Nothing else is stored: no heart rate, calories, names
+or locations, and only gym sessions (`GYM_ACTIVITY_TYPES`).
+
+Setup, once:
+
+1. Create a key at <https://connect.garmin.com/app/settings/personalApiToken> (Create Key, pick an
+   expiry). It is shown once.
+2. In the GitHub repository: Settings -> Secrets and variables -> Actions -> New repository
+   secret, name `GARMIN_PERSONAL_API_KEY`, value the key.
+3. Run the workflow from the Actions tab. Its log prints how many activities came back, the
+   date range and the activity types seen (counts and field names only, never values).
+
+Without the secret the step is skipped. If the key expires the build still succeeds and the page
+footer says session times were not refreshed; make a new key and update the secret. To run
+locally, set the same environment variable before `python scripts/update.py`. Never commit the key.
+
 ## Hosted version
 
 `.github/workflows/update.yml` runs the same three steps on GitHub Actions every day at 09:00 UTC

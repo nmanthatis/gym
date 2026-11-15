@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-for step in ("fetch.py", "clean.py", "build_dashboard.py"):
+for step in ("fetch.py", "clean.py", "fetch_garmin.py", "build_dashboard.py"):
     print(f"== {step}")
     rc = subprocess.call([sys.executable, "-I", str(HERE / step)])
     if rc:

@@ -27,6 +27,9 @@ jobs:
           python-version: "3.12"
       - name: Fetch, clean, build
         run: python scripts/update.py
+        env:
+          # optional: Garmin Connect personal API key, for session start time and length
+          GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
       - name: Keep the cleaned tables with the site
         run: |
           mkdir -p dashboard/data

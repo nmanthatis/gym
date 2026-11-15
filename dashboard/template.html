@@ -168,6 +168,20 @@
     <ul class="legend" id="volLegend"></ul>
   </section>
 
+  <section id="timeSection" hidden>
+    <h2>Session time</h2>
+    <div class="controls">
+      <span class="seggroup" id="timeRange" role="group" aria-label="Range">
+        <button class="seg" data-weeks="26" aria-pressed="true">26 weeks</button>
+        <button class="seg" data-weeks="52">52 weeks</button>
+        <button class="seg" data-weeks="0">All</button>
+      </span>
+      <span class="muted" style="font-size:13px">minutes per gym session, from the strength activities recorded on your Garmin.</span>
+    </div>
+    <p class="pr" id="timeStats"></p>
+    <div class="chart short"><canvas id="timeChart"></canvas></div>
+  </section>
+
   <section>
     <h2>Training days, last 52 weeks</h2>
     <div class="calwrap">
@@ -248,6 +262,8 @@ document.getElementById("subtitle").innerHTML =
     { label: "Training days total", value: trainingDays.size },
     bw ? { label: "Last weigh-in (lb)", value: fmtNum(bw.lb), extra: `<div class="delta">${fmtDate(bw.d)}</div>` } : null,
   ].filter(Boolean);
+  const timed = DATA.garmin.sessions.filter(g => dayNum(g.d) > dayNum(today) - 28);
+  if (timed.length) tiles.splice(2, 0, { label: "Avg session length, last 4 weeks", value: `${Math.round(timed.reduce((a, g) => a + g.min, 0) / timed.length)} min` });
   document.getElementById("tiles").innerHTML = tiles.map(t =>
     `<div class="tile"><div class="label">${t.label}</div><div class="value">${t.value}</div>${t.extra || ""}</div>`).join("");
 })();
@@ -709,6 +725,55 @@ document.getElementById("volRange").addEventListener("click", (ev) => {
   renderVolume();
 });
 
+/* ---------- session time (Garmin) ---------- */
+let timeWeeks = 26, timeChart;
+const workSetsOn = {};
+for (const s of DATA.sets) if (!s.wu) workSetsOn[s.d] = (workSetsOn[s.d] || 0) + 1;
+function renderTime() {
+  const all = DATA.garmin.sessions;
+  if (!all.length) return;
+  document.getElementById("timeSection").hidden = false;
+  const rows = timeWeeks ? all.filter(g => dayNum(g.d) > dayNum(today) - timeWeeks * 7) : all;
+  const median = (a) => { const s = a.slice().sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const clock = (mins) => `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(Math.round(mins % 60)).padStart(2, "0")}`;
+  const perHour = (g) => workSetsOn[g.d] && g.min ? workSetsOn[g.d] / (g.min / 60) : null;
+  const stats = document.getElementById("timeStats");
+  if (rows.length) {
+    const rates = rows.map(perHour).filter(v => v != null);
+    stats.innerHTML = `Typical session <b>${Math.round(median(rows.map(g => g.min)))} min</b>, usually starting around <b>${clock(median(rows.map(g => +g.start.slice(0, 2) * 60 + +g.start.slice(3, 5))))}</b>` +
+      (rates.length ? ` · <b>${fmtNum(median(rates))}</b> working sets per hour` : "") + ` · ${rows.length} timed sessions`;
+  } else stats.textContent = "No timed sessions in this range.";
+  const c1 = css("--s1"), surface = css("--surface"), sc = baseScales();
+  const cfg = {
+    type: "line",
+    data: { datasets: [{ label: "Session length", data: rows.map(g => ({ x: dayNum(g.d), y: g.min, g })), borderColor: c1, backgroundColor: c1, borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, pointBorderColor: surface, pointBorderWidth: 2, tension: 0 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      interaction: { mode: "nearest", axis: "x", intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...tooltipStyle(), displayColors: false, callbacks: {
+          title: (items) => fmtDate(items[0].raw.g.d),
+          label: (item) => `${fmtNum(item.raw.y)} min, started ${item.raw.g.start}`,
+          afterBody: (items) => { const g = items[0].raw.g, n = workSetsOn[g.d]; return n ? [`${n} working sets, ${fmtNum(perHour(g))} per hour`] : ["no sets logged that day"]; },
+        } },
+      },
+      scales: {
+        x: { type: "linear", ...sc, grid: { ...sc.grid, display: false }, ticks: { ...sc.ticks, maxTicksLimit: 8, callback: (v) => fmtDate(isoFromDay(Math.round(v))) } },
+        y: { ...sc, beginAtZero: true, title: { display: true, text: "minutes", color: css("--muted") } },
+      },
+    },
+  };
+  if (timeChart) timeChart.destroy();
+  timeChart = new Chart(document.getElementById("timeChart"), cfg);
+}
+document.getElementById("timeRange").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  timeWeeks = +b.dataset.weeks;
+  for (const x of b.parentElement.querySelectorAll("button")) x.setAttribute("aria-pressed", x === b);
+  renderTime();
+});
+
 /* ---------- calendar ---------- */
 (function calendar() {
   const setsPerDay = {};
@@ -750,10 +815,11 @@ prGroup.addEventListener("change", renderPR);
 /* ---------- footer ---------- */
 document.getElementById("footer").textContent =
   `Built ${fmtDate(DATA.generated)} from the sheet export. ${DATA.sets.filter(s => !s.wu).length.toLocaleString()} working sets, ${DATA.exercises.length.toLocaleString()} exercise-days, ${DATA.cardio.length} cardio entries. ` +
-  `* = reps not logged, assumed 10. A warm-up is a first set under 80% of the sets that follow; it is shown but not counted. Body figure from react-native-body-highlighter (MIT). ${DATA.anomalies} rows needed a correction or were skipped; see data/clean/anomalies.csv.`;
+  `* = reps not logged, assumed 10. A warm-up is a first set under 80% of the sets that follow; it is shown but not counted. Body figure from react-native-body-highlighter (MIT). ${DATA.anomalies} rows needed a correction or were skipped; see data/clean/anomalies.csv.` +
+  (DATA.garmin.status.startsWith("error") ? ` Session times were not refreshed: Garmin ${DATA.garmin.status}.` : "");
 
-renderExercise(); renderVolume(); renderPR();
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderExercise(); renderVolume(); renderPR(); });
+renderExercise(); renderVolume(); renderPR(); renderTime();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderExercise(); renderVolume(); renderPR(); renderTime(); });
 </script>
 </body>
 </html>
