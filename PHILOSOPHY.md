@@ -2,7 +2,7 @@
 
 The rules the dashboard's "Today" section follows. Change the numbers here, then the page.
 Status: **confirmed 2026-11-08**, revised 2026-11-13 (rotation first, one meaning of overdue, warm-ups not counted),
-revised 2026-12-13 (upper and lower sessions instead of one body part a day).
+revised 2026-12-13 (upper and lower sessions instead of one body part a day; rep range 8-10 instead of 8-12).
 
 ## 1. Session menu
 
@@ -93,13 +93,13 @@ half credit from pressing and pulling.
 
 ## 4. Progression (double progression)
 
-Rep range 8-12 on every working set.
+Rep range 8-10 on every working set (8-12 until 2026-12-13; 10 is the number you already train to).
 
-- All sets reached 12 last time: add weight. Dumbbells +5 lb (the next dumbbell), everything else +5 lb.
-- Any set fell under 8: drop 5 lb, or repeat the weight and aim for 8s.
-- Otherwise: same weight, add a rep somewhere.
+- All sets reached 10 last time: add weight, +5 lb, or +2.5 lb when the weight is under 20 lb (cable lateral raises, rear delt cable).
+- Any set fell under 8: drop one step, or repeat the weight and aim for 8s.
+- Otherwise: same weight, until every set is at 10.
 
-Bodyweight exercises (pull-ups, dips): when all sets reach 12, add 5 lb; when under 8 with added
+Bodyweight exercises (pull-ups, dips): when all sets reach 10, add 5 lb; when under 8 with added
 weight, remove it.
 
 ## 5. Session size
@@ -109,8 +109,9 @@ exercises of a session are fixed (section 1), so the same lifts come back every 
 progression has something to work on. Until 2026-12-13 the page drew 4 to 5 exercises from your
 last six sessions of a group.
 
-Log the reps of every set. A set logged with a weight and no reps is read as 10 reps, so the rule
-in section 4 never sees 12 and never says to add weight.
+A set logged with a weight and no reps is read as 10 reps, which is the top of the range. So a
+blank means "I got all 10": write the reps down whenever you got fewer, or the page will tell you
+to add weight too early.
 
 ## 6. What the page shows
 

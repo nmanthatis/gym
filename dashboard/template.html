@@ -114,7 +114,7 @@
     <p class="recent" id="todayRecent"></p>
     <table id="todayTable"></table>
     <div class="meters" id="meters"></div>
-    <p class="muted" style="font-size:13px;margin:12px 0 0">Rules: of the four core sessions Upper A, Lower A, Upper B, Lower B, the one you did longest ago is next; one with a main group trained today or yesterday waits and comes back when it is rested. Arms &amp; delts is the fifth day, offered once all four core sessions are done in the last 7 days. Overdue means one thing: not trained directly for 9 or more days. An overdue main group goes ahead of the rotation; overdue biceps, triceps or core become add-ons (two at most). Bars count working sets in the last 7 days: warm-up sets are left out, an exercise logged without numbers counts as 3 sets, pressing counts half for shoulders and triceps, pulling half for biceps. Weights follow double progression, 8 to 12 reps. See PHILOSOPHY.md in the repo.</p>
+    <p class="muted" style="font-size:13px;margin:12px 0 0">Rules: of the four core sessions Upper A, Lower A, Upper B, Lower B, the one you did longest ago is next; one with a main group trained today or yesterday waits and comes back when it is rested. Arms &amp; delts is the fifth day, offered once all four core sessions are done in the last 7 days. Overdue means one thing: not trained directly for 9 or more days. An overdue main group goes ahead of the rotation; overdue biceps, triceps or core become add-ons (two at most). Bars count working sets in the last 7 days: warm-up sets are left out, an exercise logged without numbers counts as 3 sets, pressing counts half for shoulders and triceps, pulling half for biceps. Weights follow double progression, 8 to 10 reps: add weight once every working set reaches 10. See PHILOSOPHY.md in the repo.</p>
   </section>
 
   <section>
@@ -318,6 +318,9 @@ let workByDay = {};   // working sets per group per day, filled by the Today sec
   // working sets per group per day (direct), and classification of each training day.
   // Warm-up sets do not count; an exercise logged without numbers was still done and counts as ASSUMED_SETS.
   const ASSUMED_SETS = 3, OVERDUE_DAYS = 9, MAX_ADDONS = 2, REST_DAYS = 1, WEEK = 7;
+  // double progression: rep range, and the weight step (the small one for light cable and dumbbell work)
+  const REP_LO = 8, REP_HI = 10, RANGE = `${REP_LO}-${REP_HI}`;
+  const stepOf = (w) => w < 20 ? 2.5 : 5;
   const byDay = {}, liftsByDay = {};
   const addSets = (d, g, n, name) => {
     if (TARGET[g] === undefined) return;
@@ -405,24 +408,24 @@ let workByDay = {};   // working sets per group per day, filled by the Today sec
 
   const lastPerf = (name) => ex.filter(e => e.ex === name && e.n > 0).pop();
   const suggest = (name, n = 3) => {
-    const e = lastPerf(name); if (!e) return { last: "no history", plan: `${n} × 8-12, find a weight you can do for 10` };
+    const e = lastPerf(name); if (!e) return { last: "no history", plan: `${n} × ${RANGE}, find a weight you can do for ${REP_HI}` };
     const sets = (setsByKey[e.d + "|" + e.ex] || []);
     const m = exNames[name].m;
     const lastTxt = `${fmtDate(e.d)}: ${sets.map(setLabel).join(", ")}`;
     if (m === "reps" || m === "seconds") { const best = Math.max(...sets.map(s => s.r || 0)); return { last: lastTxt, plan: `${n} sets, aim for ${best + (m === "seconds" ? 10 : 1)}${m === "seconds" ? " s" : " reps"} on the best set` }; }
     const weighted = sets.filter(s => s.w != null && s.w > 0 && !s.wu);
     if (!weighted.length) {
-      const reps = sets.map(s => s.r || 0); const allHigh = reps.length && reps.every(r => r >= 12);
-      return { last: lastTxt, plan: allHigh ? `add 5 lb, ${n} × 8-12` : `bodyweight, ${n} × 8-12` };
+      const reps = sets.map(s => s.r || 0); const allHigh = reps.length && reps.every(r => r >= REP_HI);
+      return { last: lastTxt, plan: allHigh ? `add 5 lb, ${n} × ${RANGE}` : `bodyweight, ${n} × ${RANGE}` };
     }
     const top = Math.max(...weighted.map(s => s.w));
     let work = weighted.filter(s => s.w >= 0.75 * top); if (!work.length) work = weighted;
-    const reps = work.map(s => s.r || 0); const allHigh = reps.every(r => r >= 12); const anyLow = reps.some(r => r < 8);
-    const step = 5; const wt = top;
+    const reps = work.map(s => s.r || 0); const allHigh = reps.every(r => r >= REP_HI); const anyLow = reps.some(r => r < REP_LO);
+    const step = stepOf(top); const wt = top;
     let plan, next;
-    if (allHigh) { next = wt + step; plan = `${fmtNum(next)} lb × ${n} × 8-12 (all sets hit 12, add ${step})`; }
-    else if (anyLow) { next = wt - step; plan = `${fmtNum(next)} lb × ${n} × 8-12, or ${fmtNum(wt)} aiming for 8s (a set fell under 8)`; }
-    else { next = wt; plan = `${fmtNum(wt)} lb × ${n}, beat ${Math.max(...reps)} reps`; }
+    if (allHigh) { next = wt + step; plan = `${fmtNum(next)} lb × ${n} × ${RANGE} (all sets hit ${REP_HI}, add ${step})`; }
+    else if (anyLow) { next = wt - step; plan = `${fmtNum(next)} lb × ${n} × ${RANGE}, or ${fmtNum(wt)} aiming for ${REP_LO}s (a set fell under ${REP_LO})`; }
+    else { next = wt; plan = `${fmtNum(wt)} lb × ${n}, get every set to ${REP_HI}`; }
     return { last: lastTxt, plan };
   };
 
