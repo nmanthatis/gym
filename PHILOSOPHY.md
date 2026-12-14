@@ -1,35 +1,58 @@
 # Training philosophy
 
 The rules the dashboard's "Today" section follows. Change the numbers here, then the page.
-Status: **confirmed 2026-11-08**, revised 2026-11-13 (rotation first, one meaning of overdue, warm-ups not counted).
+Status: **confirmed 2026-11-08**, revised 2026-11-13 (rotation first, one meaning of overdue, warm-ups not counted),
+revised 2026-12-13 (upper and lower sessions instead of one body part a day).
 
 ## 1. Session menu
 
-Five session types, in the order you rotate through them:
+Four core sessions, in the order you rotate through them, and one extra. Five exercises each,
+3 working sets unless noted.
 
-| # | Session | Main groups | Usual staples (from the log) |
-|---|---|---|---|
-| 1 | Chest | Chest | dumbbell press, incline press (dumbbell or machine), pec fly, low cable fly, dips |
-| 2 | Shoulders | Shoulders | dumbbell press, lateral raises, rear delt cable, shrugs, face pulls |
-| 3 | Back | Back | pull-ups, machine row, front pulldown, straight-arm pulldown, bar rows |
-| 4 | Legs | Legs | squat, deadlift, leg extension, leg curl, calf extension, hip thrust, Bulgarian split squat, abductor/adductor |
-| 5 | Legs + accessories | Legs, plus accessories | a leg session from the same pool, shorter (3 leg exercises), followed by 2 accessory exercises |
+| # | Session | Exercises |
+|---|---|---|
+| 1 | Upper A | dumbbell press, machine row, shoulder dumbbell press, pec fly machine (4 sets), cable pushdown |
+| 2 | Lower A | squat, leg curl, Bulgarian split squat, calf extension, leg raises |
+| 3 | Upper B | pull-ups (4 sets), incline press (machine or dumbbell), straight-arm pulldown, cable lateral raises, hammer curls |
+| 4 | Lower B | deadlift, hip thrust, leg extension, adductor or abductor, abdominal crunches |
+| + | Arms & delts | cable lateral raises, rear delt cable, cable curls, cable overhead extension, lateral abs crunches |
 
-Both leg days draw from the full leg pool; the page prefers the leg exercises not done on the previous leg day.
+Every upper session trains chest, back and shoulders and every lower session trains legs, so each
+of those groups comes up in two of the four core sessions. In the rotation this replaces (Chest,
+Shoulders, Back, Legs, Legs + accessories), chest, shoulders and back were each one session in
+five: once a week at five sessions a week, and every 11 days at the 3.2 sessions a week of autumn
+2026.
 
-**Accessories** are core, biceps, triceps, or a physical-therapy exercise. On day 5 the page proposes
-two of them, picking the two of biceps, triceps and core that have gone longest without direct work. A PT exercise is a free slot the
-page cannot plan, so it shows a reminder, not a prescription. Core can also be added to any other
-session when there is time (2-3 exercises, 2-3 sets each).
+**Arms & delts is the fifth day.** The page offers it only when all four core sessions have been
+done in the last 7 days and Arms & delts has not. In a week of four sessions or fewer it does not
+come up; the arms then get their direct work from the pushdown on Upper A and the curls on Upper B.
+
+Where a slot names two exercises (incline press, adductor or abductor) the page proposes the one
+you did longer ago. On the single-leg exercises, start with the left leg and match its reps on the
+right.
+
+A PT exercise is a free slot the page cannot plan, so it shows a reminder, not a prescription, on
+Lower B and on Arms & delts.
+
+The exercises are the `PLAN` table in the `todaySection` block of `dashboard/template.html`. To
+swap one, change it there and in the table above.
 
 ## 2. Which session today
 
-Pick the **session you did longest ago** (rotation order breaks ties), then apply two checks. When
-you train in order this is simply the next session in the rotation. A day counts as the session of
-its dominant main group, and the two leg sessions alternate.
+Of the four core sessions, pick the **one you did longest ago** (rotation order breaks ties), then
+apply the checks below. When you train in order this is simply the next session in the rotation.
 
-- **48-hour rule.** If the main group of that session was trained in the last 2 days, it waits and the next longest-ago session is proposed. The waiting session stays first in line, so it comes back as soon as its 48 hours are over. This is what brings the second leg day back after a chest or shoulders day, instead of losing it until the rotation comes round again (changed 2026-11-14).
-- **Overdue.** A group is *overdue* when it has not been trained directly for 9 or more days. Nothing else makes a group overdue. An overdue main group (chest, shoulders, back, legs) that today's session does not cover goes ahead of the rotation, longest wait first. Any other overdue group becomes an add-on: 2 sets of the exercise you did most recently for it, two add-ons at most.
+- **Rest rule.** A session waits when one of its main groups was trained today or yesterday, and the next longest-ago session is proposed. The waiting session stays first in line, so it comes back as soon as it is rested. Main groups: chest, back and shoulders for the upper sessions, legs for the lower sessions, shoulders, biceps and triceps for Arms & delts. Until 2026-12-13 the wait was two days; a group now gets 6 to 7 sets in a session instead of 12 to 15, and five sessions have to fit in Monday to Friday, so it is one.
+- **Fifth day.** When all four core sessions have been done in the last 7 days and Arms & delts has not, Arms & delts is proposed, if it is rested.
+- **Overdue.** A group is *overdue* when it has not been trained directly for 9 or more days. Nothing else makes a group overdue. An overdue main group (chest, shoulders, back, legs) that today's session does not cover goes ahead of the rotation: the upper or lower session done longer ago is proposed. Overdue biceps, triceps or core that today's session does not cover become add-ons: 2 sets of the exercise you did most recently for the group, two add-ons at most. An overdue main group is never an add-on, because two sets of it would make its own session wait the next day.
+
+How a logged day is read: it is a lower session when legs have more working sets than the upper
+body, Arms & delts when shoulders and arms have more sets than chest and back, and an upper
+session otherwise. An upper day is A when chest has more sets than back and B when back has more;
+a lower day is A when squats have more sets and B when deadlifts and hip thrusts have more. On a
+tie the day fills whichever of the two was done longer ago. A day with only core work is not a
+session. Days logged before the change are read the same way, so an old chest day counts as
+Upper A, an old back day as Upper B and an old shoulders day as Arms & delts.
 
 A session counts even when it was logged without numbers: an exercise name with no sets means the
 exercise was done, and it counts as 3 sets for the rotation, the days-since count and the weekly bars.
@@ -55,14 +78,18 @@ set count and of the progression rule.
 | Biceps, Triceps, Core | 6 | 4 |
 
 Legs are set at double the other big groups (your call, 2026-11-14): the group covers quadriceps,
-hamstrings, glutes, adductors and calves, and it has two sessions in the rotation.
+hamstrings, glutes, adductors and calves, and it has two of the four core sessions.
 
 Why these numbers: meta-analyses put the hypertrophy dose-response at roughly 10+ weekly sets per
 muscle with diminishing returns above that, a minimum effective dose around 4 fractional sets, and
 the largest return per set between about 5 and 12 sets. Twice-weekly exposure per muscle beat
-once-weekly when volume was equal. At your current 2.5 sessions a week a strict 5-day rotation
-reaches each group only every two weeks, so the overdue override and the half-credit for indirect
-work are what keep groups above the minimum.
+once-weekly when volume was equal.
+
+One pass through the four core sessions gives 10 direct sets for chest, 10 for back, 6 for
+shoulders, 24 for legs, 3 for biceps, 3 for triceps and 6 for core. Arms & delts adds 6 for
+shoulders and 3 each for biceps, triceps and core. At four sessions a week one pass is one week; at
+three it is three quarters of that. Shoulders, biceps and triceps reach their targets through the
+half credit from pressing and pulling.
 
 ## 4. Progression (double progression)
 
@@ -77,15 +104,18 @@ weight, remove it.
 
 ## 5. Session size
 
-4-5 exercises, 3 working sets each, 12-15 sets, 45-60 minutes. This matches the median of the last
-six months (4 exercises, 12 sets). Exercises come from your last six sessions of that group, most
-frequent first; the ones done in the very last session go after the others, so variants rotate
-without bringing back exercises you dropped months ago.
+5 exercises, 3 working sets each (4 on pec fly and pull-ups), 15 to 16 sets, about an hour. The
+exercises of a session are fixed (section 1), so the same lifts come back every time and double
+progression has something to work on. Until 2026-12-13 the page drew 4 to 5 exercises from your
+last six sessions of a group.
+
+Log the reps of every set. A set logged with a weight and no reps is read as 10 reps, so the rule
+in section 4 never sees 12 and never says to add weight.
 
 ## 6. What the page shows
 
-For today: the session name and why (next in rotation, or which group is overdue), your last four
-sessions, 4-5 exercises with last performance (sets × reps @ weight), the suggested weight and rep
+For today: the session name and why (next in rotation, fifth day, or which group is overdue), your last four
+sessions, the session's five exercises with last performance (sets × reps @ weight), the suggested weight and rep
 target, and any overdue add-on with the days since it was trained. Plus a 7-day bar per group
 against target and minimum, labelled with the days since the last direct training. The number is direct
 sets only; the bar shows direct sets in blue and the half credit from indirect work in orange.
